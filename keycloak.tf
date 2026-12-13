@@ -254,6 +254,16 @@ resource "keycloak_openid_user_attribute_protocol_mapper" "mo_client_uuid_mapper
   claim_name     = "uuid"
 }
 
+resource "keycloak_openid_user_attribute_protocol_mapper" "mo_client_group_mapper" {
+  realm_id  = keycloak_realm.mo.id
+  client_id = keycloak_openid_client.mo_frontend.id
+  name      = "group-mapper"
+
+  user_attribute = "groups"
+  claim_name     = "groups"
+  multivalued    = true
+}
+
 # Users
 resource "keycloak_user" "mo_user" {
   realm_id = keycloak_realm.mo.id
@@ -365,6 +375,21 @@ resource "keycloak_saml_identity_provider" "adfs" {
 }
 
 # IdP RBAC role mappers
+resource "keycloak_custom_identity_provider_mapper" "adfs_group_mapper" {
+  count                    = var.keycloak_idp_enable == true ? 1 : 0
+  realm                    = keycloak_realm.mo.id
+  name                     = "group-mapper"
+  identity_provider_alias  = keycloak_saml_identity_provider.adfs[0].alias
+  identity_provider_mapper = "saml-user-attribute-idp-mapper"
+
+  # extra_config with syncMode is required in Keycloak 10+
+  extra_config = {
+    syncMode         = "INHERIT"
+    "attribute.name" = "http://schemas.xmlsoap.org/claims/Group"
+    "user.attribute" = "groups"
+  }
+}
+
 resource "keycloak_custom_identity_provider_mapper" "adfs_admin_role_mapper" {
   count                    = var.keycloak_idp_enable == true ? 1 : 0
   realm                    = keycloak_realm.mo.id
