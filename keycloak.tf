@@ -395,18 +395,6 @@ resource "keycloak_custom_identity_provider_mapper" "adfs_reader_role_mapper" {
   }
 }
 
-resource "keycloak_hardcoded_role_identity_provider_mapper" "adfs_service_api_access" {
-  count                   = var.keycloak_idp_enable == true ? 1 : 0
-  realm                   = keycloak_realm.mo.id
-  name                    = "service-api-access"
-  identity_provider_alias = keycloak_saml_identity_provider.adfs[0].alias
-  role                    = keycloak_role.service_api.name
-
-  extra_config = {
-    syncMode = "INHERIT"
-  }
-}
-
 resource "keycloak_custom_identity_provider_mapper" "adfs_object_guid_mapper" {
   count                    = var.keycloak_idp_enable == true ? 1 : 0
   realm                    = keycloak_realm.mo.id
