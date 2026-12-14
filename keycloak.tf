@@ -187,10 +187,6 @@ resource "keycloak_role" "admin" {
   realm_id    = keycloak_realm.mo.id
   name        = "admin"
   description = "Full access to everything"
-  composite_roles = [
-    keycloak_role.reader.id,
-    keycloak_role.owner.id,
-  ]
 }
 
 resource "keycloak_role" "service_api" {
