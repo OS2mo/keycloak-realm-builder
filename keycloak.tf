@@ -171,13 +171,6 @@ resource "keycloak_realm_keystore_rsa" "custom" {
   priority = 1000
 }
 
-# TODO: This block can be removed once the move has been executed everywhere.
-# https://opentofu.org/docs/language/modules/develop/refactoring/#moved-block-syntax
-moved {
-  from = keycloak_role.composite_roles["reader"]
-  to   = keycloak_role.reader
-}
-
 resource "keycloak_role" "reader" {
   realm_id    = keycloak_realm.mo.id
   name        = "reader"
