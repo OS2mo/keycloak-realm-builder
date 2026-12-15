@@ -263,9 +263,16 @@ resource "keycloak_user" "mo_user" {
     value = each.value.password
   }
 
-  attributes = {
-    object-guid = each.value.uuid
-  }
+  attributes = merge(
+    {
+      object-guid = each.value.uuid
+    },
+    # The roles exactly as given, like the IdP mapper does for its users. The
+    # provider splits multivalued attributes on "##".
+    length(each.value.roles) > 0 ? {
+      roles = join("##", each.value.roles)
+    } : {},
+  )
 
   for_each = { for user in var.keycloak_realm_users : user.username => user }
 }
@@ -275,7 +282,12 @@ resource "keycloak_user_roles" "mo_user_roles" {
   realm_id = keycloak_realm.mo.id
   user_id  = keycloak_user.mo_user[each.key].id
 
-  role_ids = [for role in each.value.roles : lookup(local.roles, role)]
+  # TODO: Remove with the realm roles, once no OS2mo reads them. Until then,
+  # `os2mo-admin` also gives the `admin` realm role, and so on.
+  role_ids = [
+    for role in each.value.roles : local.roles[trimprefix(role, "os2mo-")]
+    if contains(keys(local.roles), trimprefix(role, "os2mo-"))
+  ]
 
   for_each = { for user in var.keycloak_realm_users : user.username => user }
 }

@@ -98,8 +98,17 @@ data "keycloak_realm" "mo" {
   realm = "mo"
 }
 
+# TODO: Remove with the realm roles, once no OS2mo reads them. Until then,
+# `os2mo-admin` also gives the `admin` realm role, and so on.
+locals {
+  realm_roles = setintersection(
+    [for role in var.client_roles : trimprefix(role, "os2mo-")],
+    ["admin", "owner", "reader", "service_api"],
+  )
+}
+
 data "keycloak_role" "roles" {
-  for_each = var.client_roles
+  for_each = local.realm_roles
 
   realm_id = data.keycloak_realm.mo.id
   name     = each.key
@@ -122,11 +131,24 @@ resource "keycloak_openid_client" "client" {
 }
 
 resource "keycloak_openid_client_service_account_realm_role" "client_role" {
-  for_each = var.client_roles
+  for_each = local.realm_roles
 
   realm_id                = data.keycloak_realm.mo.id
   service_account_user_id = keycloak_openid_client.client.service_account_user_id
   role                    = data.keycloak_role.roles[each.key].name
+}
+
+# The roles exactly as given, like the realm builder does for its users
+resource "keycloak_openid_hardcoded_claim_protocol_mapper" "client_roles_claim" {
+  count = length(var.client_roles) > 0 ? 1 : 0
+
+  realm_id  = data.keycloak_realm.mo.id
+  client_id = keycloak_openid_client.client.id
+  name      = "hardcoded-roles"
+
+  claim_name       = "roles"
+  claim_value      = jsonencode(sort(var.client_roles))
+  claim_value_type = "JSON"
 }
 
 output "client_secret" {

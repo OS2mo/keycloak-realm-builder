@@ -34,7 +34,7 @@ We create realms for each major application area, so as to keep the auth for OS2
 
 Roles for the OS2mo realm, providing access control for the various API operations.
 
-Four roles are implemented: `reader`, `owner`, `admin` and `service_api`.
+Four roles are implemented: `reader`, `owner`, `admin` and `service_api`. They are being replaced by the `roles` claim, which carries the roles of users and integration clients exactly as given, e.g. `os2mo-admin`.
 
 ### Clients
 
