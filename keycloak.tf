@@ -177,41 +177,6 @@ resource "keycloak_realm_keystore_rsa" "custom" {
   priority = 1000
 }
 
-resource "keycloak_role" "reader" {
-  realm_id    = keycloak_realm.mo.id
-  name        = "reader"
-  description = "Read access to everything"
-}
-
-resource "keycloak_role" "owner" {
-  realm_id    = keycloak_realm.mo.id
-  name        = "owner"
-  description = "Special write access role, allowing only write acces to entities of which the user is owner in MO"
-}
-
-resource "keycloak_role" "admin" {
-  realm_id    = keycloak_realm.mo.id
-  name        = "admin"
-  description = "Full access to everything"
-}
-
-resource "keycloak_role" "service_api" {
-  realm_id    = keycloak_realm.mo.id
-  name        = "service_api"
-  description = "Can access OS2mo's old Service API"
-}
-
-locals {
-  # TODO: Remove with the realm roles, once no OS2mo reads them. Until then,
-  # `os2mo-admin` also gives the `admin` realm role, and so on.
-  roles = {
-    os2mo-reader      = keycloak_role.reader.id
-    os2mo-owner       = keycloak_role.owner.id
-    os2mo-admin       = keycloak_role.admin.id
-    os2mo-service_api = keycloak_role.service_api.id
-  }
-}
-
 # Clients
 
 resource "keycloak_openid_client" "mo_frontend" {
@@ -272,16 +237,6 @@ resource "keycloak_user" "mo_user" {
     # https://github.com/keycloak/terraform-provider-keycloak/blob/v5.7.0/docs/resources/user.md
     roles = join("##", each.value.roles)
   }
-
-  for_each = { for user in var.keycloak_realm_users : user.username => user }
-}
-
-# User roles
-resource "keycloak_user_roles" "mo_user_roles" {
-  realm_id = keycloak_realm.mo.id
-  user_id  = keycloak_user.mo_user[each.key].id
-
-  role_ids = [for role in each.value.roles : lookup(local.roles, role)]
 
   for_each = { for user in var.keycloak_realm_users : user.username => user }
 }
@@ -365,7 +320,7 @@ resource "keycloak_saml_identity_provider" "adfs" {
   }
 }
 
-# IdP RBAC role mappers
+# IdP attribute mappers
 resource "keycloak_custom_identity_provider_mapper" "adfs_roles_mapper" {
   count                    = var.keycloak_idp_enable == true ? 1 : 0
   realm                    = keycloak_realm.mo.id
@@ -378,54 +333,6 @@ resource "keycloak_custom_identity_provider_mapper" "adfs_roles_mapper" {
     syncMode         = "INHERIT"
     "attribute.name" = "http://schemas.xmlsoap.org/claims/Group"
     "user.attribute" = "roles"
-  }
-}
-
-resource "keycloak_custom_identity_provider_mapper" "adfs_admin_role_mapper" {
-  count                    = var.keycloak_idp_enable == true ? 1 : 0
-  realm                    = keycloak_realm.mo.id
-  name                     = "admin-mapper"
-  identity_provider_alias  = keycloak_saml_identity_provider.adfs[0].alias
-  identity_provider_mapper = "saml-role-idp-mapper"
-
-  # extra_config with syncMode is required in Keycloak 10+
-  extra_config = {
-    syncMode          = "INHERIT"
-    "attribute.name"  = "http://schemas.xmlsoap.org/claims/Group"
-    "attribute.value" = "os2mo-admin"
-    "role"            = keycloak_role.admin.name
-  }
-}
-
-resource "keycloak_custom_identity_provider_mapper" "adfs_owner_role_mapper" {
-  count                    = var.keycloak_idp_enable == true ? 1 : 0
-  realm                    = keycloak_realm.mo.id
-  name                     = "owner-mapper"
-  identity_provider_alias  = keycloak_saml_identity_provider.adfs[0].alias
-  identity_provider_mapper = "saml-role-idp-mapper"
-
-  # extra_config with syncMode is required in Keycloak 10+
-  extra_config = {
-    syncMode          = "INHERIT"
-    "attribute.name"  = "http://schemas.xmlsoap.org/claims/Group"
-    "attribute.value" = "os2mo-owner"
-    "role"            = keycloak_role.owner.name
-  }
-}
-
-resource "keycloak_custom_identity_provider_mapper" "adfs_reader_role_mapper" {
-  count                    = var.keycloak_idp_enable == true ? 1 : 0
-  realm                    = keycloak_realm.mo.id
-  name                     = "reader-mapper"
-  identity_provider_alias  = keycloak_saml_identity_provider.adfs[0].alias
-  identity_provider_mapper = "saml-role-idp-mapper"
-
-  # extra_config with syncMode is required in Keycloak 10+
-  extra_config = {
-    syncMode          = "INHERIT"
-    "attribute.name"  = "http://schemas.xmlsoap.org/claims/Group"
-    "attribute.value" = "os2mo-reader"
-    "role"            = keycloak_role.reader.name
   }
 }
 
