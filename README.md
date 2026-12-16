@@ -48,7 +48,7 @@ Users for the OS2mo realm. These are only used if the IdP broker is disabled.
 
 An SAML IdP broker for connecting with ADFS.
 
-### IdP RBAC role mappers
+### IdP attribute mappers
 
 Maps attributes from the SAML assertion, whenever a user successfully logs in using the IdP broker. The attributes here correspond to the claims that have been configured for ADFS during RBAC setup.
 
