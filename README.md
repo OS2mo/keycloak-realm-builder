@@ -34,8 +34,6 @@ We create realms for each major application area, so as to keep the auth for OS2
 
 Roles for the OS2mo realm, providing access control for the various API operations.
 
-Four roles are implemented: `reader`, `owner`, `admin` and `service_api`.
-
 ### Clients
 
 Various clients for interacting with Keycloak under the different realms.
