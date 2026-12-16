@@ -267,6 +267,10 @@ resource "keycloak_user" "mo_user" {
 
   attributes = {
     object-guid = each.value.uuid
+    # > A map representing attributes for the user. In order to add multivalue
+    # > attributes, use `##` to seperate the values.
+    # https://github.com/keycloak/terraform-provider-keycloak/blob/v5.7.0/docs/resources/user.md
+    roles = join("##", each.value.roles)
   }
 
   for_each = { for user in var.keycloak_realm_users : user.username => user }
