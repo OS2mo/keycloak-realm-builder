@@ -43,7 +43,7 @@ services:
 
       TF_VAR_client_name: sd
       TF_VAR_client_secret: 1ca5ef4a-eed9-4142-9c82-f8e4bab67d9e
-      TF_VAR_client_roles: '["admin"]'
+      TF_VAR_client_roles: '["os2mo-admin"]'
       TF_VAR_client_uuid: 5d05d05d-baad-c0de-0000-53444c6f656e
     depends_on:
       keycloak:
@@ -75,7 +75,7 @@ services:
           "firstname": "Bruce",
           "lastname": "Lee",
           "email": "bruce@kung.fu",
-          "roles": ["admin"],
+          "roles": ["os2mo-admin"],
           "enabled": true
         }]'
       KEYCLOAK_MO_CLIENT_REDIRECT_URI: '["http://localhost:5001/*", "*"]'

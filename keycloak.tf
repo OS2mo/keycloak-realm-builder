@@ -202,11 +202,13 @@ resource "keycloak_role" "service_api" {
 }
 
 locals {
+  # TODO: Remove with the realm roles, once no OS2mo reads them. Until then,
+  # `os2mo-admin` also gives the `admin` realm role, and so on.
   roles = {
-    reader      = keycloak_role.reader.id
-    owner       = keycloak_role.owner.id
-    admin       = keycloak_role.admin.id
-    service_api = keycloak_role.service_api.id
+    os2mo-reader      = keycloak_role.reader.id
+    os2mo-owner       = keycloak_role.owner.id
+    os2mo-admin       = keycloak_role.admin.id
+    os2mo-service_api = keycloak_role.service_api.id
   }
 }
 
