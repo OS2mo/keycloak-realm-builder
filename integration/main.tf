@@ -140,6 +140,16 @@ resource "keycloak_openid_client_service_account_realm_role" "client_role" {
   role                    = data.keycloak_role.roles[each.key].name
 }
 
+resource "keycloak_openid_hardcoded_claim_protocol_mapper" "client_roles_claim" {
+  realm_id  = data.keycloak_realm.mo.id
+  client_id = keycloak_openid_client.client.id
+  name      = "hardcoded-roles"
+
+  claim_name       = "roles"
+  claim_value      = jsonencode(var.client_roles)
+  claim_value_type = "JSON"
+}
+
 output "client_secret" {
   value     = keycloak_openid_client.client.client_secret
   sensitive = true
