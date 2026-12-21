@@ -216,6 +216,93 @@ resource "keycloak_openid_user_attribute_protocol_mapper" "mo_client_roles_mappe
   multivalued    = true
 }
 
+# User profile
+# Keycloak 24+ always enables the declarative user profile. Attributes that are
+# not declared here are "unmanaged" and, on realms created by Keycloak 24+,
+# silently dropped. The token mappers above depend on `object-guid` and `roles`.
+# email, firstName and lastName are deliberately not required: SAML assertions
+# from the IdP do not carry them, and requiring them would make the
+# VERIFY_PROFILE required action prompt users on login.
+resource "keycloak_realm_user_profile" "mo" {
+  realm_id = keycloak_realm.mo.id
+
+  # Keycloak's default username validators (min length 3, prohibited
+  # characters) are omitted, as Keycloak <24 did not validate usernames and
+  # usernames from the IdP are outside our control.
+  attribute {
+    name         = "username"
+    display_name = "$${username}"
+    permissions {
+      view = ["admin", "user"]
+      edit = ["admin"]
+    }
+    validator {
+      name   = "length"
+      config = { min = 1, max = 255 }
+    }
+  }
+
+  attribute {
+    name         = "email"
+    display_name = "$${email}"
+    permissions {
+      view = ["admin", "user"]
+      edit = ["admin"]
+    }
+    validator {
+      name = "email"
+    }
+    validator {
+      name   = "length"
+      config = { max = 255 }
+    }
+  }
+
+  attribute {
+    name         = "firstName"
+    display_name = "$${firstName}"
+    permissions {
+      view = ["admin", "user"]
+      edit = ["admin"]
+    }
+    validator {
+      name   = "length"
+      config = { max = 255 }
+    }
+  }
+
+  attribute {
+    name         = "lastName"
+    display_name = "$${lastName}"
+    permissions {
+      view = ["admin", "user"]
+      edit = ["admin"]
+    }
+    validator {
+      name   = "length"
+      config = { max = 255 }
+    }
+  }
+
+  # Only admins (Terraform and IdP mappers) may set these, never the user.
+  attribute {
+    name = "object-guid"
+    permissions {
+      view = ["admin"]
+      edit = ["admin"]
+    }
+  }
+
+  attribute {
+    name         = "roles"
+    multi_valued = true
+    permissions {
+      view = ["admin"]
+      edit = ["admin"]
+    }
+  }
+}
+
 # Users
 resource "keycloak_user" "mo_user" {
   realm_id = keycloak_realm.mo.id
@@ -239,6 +326,8 @@ resource "keycloak_user" "mo_user" {
   }
 
   for_each = { for user in var.keycloak_realm_users : user.username => user }
+
+  depends_on = [keycloak_realm_user_profile.mo]
 }
 
 # Login flow
