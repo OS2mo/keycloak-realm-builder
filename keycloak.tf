@@ -224,7 +224,8 @@ resource "keycloak_openid_user_attribute_protocol_mapper" "mo_client_roles_mappe
 # from the IdP do not carry them, and requiring them would make the
 # VERIFY_PROFILE required action prompt users on login.
 resource "keycloak_realm_user_profile" "mo" {
-  realm_id = keycloak_realm.mo.id
+  realm_id                   = keycloak_realm.mo.id
+  unmanaged_attribute_policy = "DISABLED"
 
   # Keycloak's default username validators (min length 3, prohibited
   # characters) are omitted, as Keycloak <24 did not validate usernames and
@@ -233,7 +234,7 @@ resource "keycloak_realm_user_profile" "mo" {
     name         = "username"
     display_name = "$${username}"
     permissions {
-      view = ["admin", "user"]
+      view = ["admin"]
       edit = ["admin"]
     }
     validator {
@@ -246,7 +247,7 @@ resource "keycloak_realm_user_profile" "mo" {
     name         = "email"
     display_name = "$${email}"
     permissions {
-      view = ["admin", "user"]
+      view = ["admin"]
       edit = ["admin"]
     }
     validator {
@@ -262,7 +263,7 @@ resource "keycloak_realm_user_profile" "mo" {
     name         = "firstName"
     display_name = "$${firstName}"
     permissions {
-      view = ["admin", "user"]
+      view = ["admin"]
       edit = ["admin"]
     }
     validator {
@@ -275,7 +276,7 @@ resource "keycloak_realm_user_profile" "mo" {
     name         = "lastName"
     display_name = "$${lastName}"
     permissions {
-      view = ["admin", "user"]
+      view = ["admin"]
       edit = ["admin"]
     }
     validator {
