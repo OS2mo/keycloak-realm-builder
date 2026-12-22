@@ -217,36 +217,34 @@ resource "keycloak_openid_user_attribute_protocol_mapper" "mo_client_roles_mappe
 }
 
 # User profile
-# Keycloak 24+ always enables the declarative user profile. Attributes that are
-# not declared here are "unmanaged" and, on realms created by Keycloak 24+,
-# silently dropped. The token mappers above depend on `object-guid` and `roles`.
-# All attributes are admin-only, as Keycloak is only an adapter to the IdP.
+# Keycloak's default profile makes email, first name and last name required and
+# prompts the user for them if the IdP does not supply them. Replace the
+# profile with one where all attributes are optional (username is hardcoded
+# required in Keycloak). Also add our own custom attributes.
 resource "keycloak_realm_user_profile" "mo" {
   realm_id = keycloak_realm.mo.id
 
-  # No validators are declared, as attributes come from the IdP and should
-  # not be rejected by Keycloak's stricter default validators.
+  # Single-valued
   dynamic "attribute" {
     for_each = ["username", "email", "firstName", "lastName", "object-guid"]
-
     content {
       name = attribute.value
+      # Only admins can view and edit.
       permissions {
-        # Keycloak is only an adapter to the IdP.
         view = ["admin"]
         edit = ["admin"]
       }
     }
   }
 
+  # Multi-valued
   dynamic "attribute" {
     for_each = ["roles"]
-
     content {
       name         = attribute.value
       multi_valued = true
+      # Only admins can view and edit.
       permissions {
-        # Keycloak is only an adapter to the IdP.
         view = ["admin"]
         edit = ["admin"]
       }
