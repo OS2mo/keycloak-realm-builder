@@ -232,6 +232,7 @@ resource "keycloak_realm_user_profile" "mo" {
     content {
       name = attribute.value
       permissions {
+        # Keycloak is only an adapter to the IdP.
         view = ["admin"]
         edit = ["admin"]
       }
@@ -245,6 +246,7 @@ resource "keycloak_realm_user_profile" "mo" {
       name         = attribute.value
       multi_valued = true
       permissions {
+        # Keycloak is only an adapter to the IdP.
         view = ["admin"]
         edit = ["admin"]
       }
@@ -372,6 +374,8 @@ resource "keycloak_custom_identity_provider_mapper" "adfs_roles_mapper" {
     "attribute.name" = "http://schemas.xmlsoap.org/claims/Group"
     "user.attribute" = "roles"
   }
+
+  depends_on = [keycloak_realm_user_profile.mo]
 }
 
 resource "keycloak_custom_identity_provider_mapper" "adfs_object_guid_mapper" {
@@ -386,4 +390,6 @@ resource "keycloak_custom_identity_provider_mapper" "adfs_object_guid_mapper" {
     "attribute.name" = "object-guid"
     "user.attribute" = "object-guid"
   }
+
+  depends_on = [keycloak_realm_user_profile.mo]
 }
