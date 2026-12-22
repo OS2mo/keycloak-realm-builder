@@ -222,8 +222,7 @@ resource "keycloak_openid_user_attribute_protocol_mapper" "mo_client_roles_mappe
 # silently dropped. The token mappers above depend on `object-guid` and `roles`.
 # All attributes are admin-only, as Keycloak is only an adapter to the IdP.
 resource "keycloak_realm_user_profile" "mo" {
-  realm_id                   = keycloak_realm.mo.id
-  unmanaged_attribute_policy = "DISABLED"
+  realm_id = keycloak_realm.mo.id
 
   # No validators are declared, as attributes come from the IdP and should
   # not be rejected by Keycloak's stricter default validators.
