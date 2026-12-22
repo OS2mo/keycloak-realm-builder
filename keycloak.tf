@@ -134,11 +134,11 @@ variable "keycloak_mo_token_lifespan" {
 }
 
 provider "keycloak" {
-  client_id      = var.keycloak_admin_client_id
-  username       = var.keycloak_admin_username
-  password       = var.keycloak_admin_password
-  url            = var.keycloak_url
-  base_path      = "/auth"
+  client_id = var.keycloak_admin_client_id
+  username  = var.keycloak_admin_username
+  password  = var.keycloak_admin_password
+  url       = var.keycloak_url
+  base_path = "/auth"
   # The default 15s is too short under load: Keycloak commits after the client times out, drifting state.
   client_timeout = 60
 }
@@ -216,6 +216,42 @@ resource "keycloak_openid_user_attribute_protocol_mapper" "mo_client_roles_mappe
   multivalued    = true
 }
 
+# User profile
+# Keycloak's default profile makes email, first name and last name required and
+# prompts the user for them if the IdP does not supply them. Replace the
+# profile with one where all attributes are optional (username is hardcoded
+# required in Keycloak). Also add our own custom attributes.
+resource "keycloak_realm_user_profile" "mo" {
+  realm_id = keycloak_realm.mo.id
+
+  # Single-valued
+  dynamic "attribute" {
+    for_each = ["username", "email", "firstName", "lastName", "object-guid"]
+    content {
+      name = attribute.value
+      # Only admins can view and edit.
+      permissions {
+        view = ["admin"]
+        edit = ["admin"]
+      }
+    }
+  }
+
+  # Multi-valued
+  dynamic "attribute" {
+    for_each = ["roles"]
+    content {
+      name         = attribute.value
+      multi_valued = true
+      # Only admins can view and edit.
+      permissions {
+        view = ["admin"]
+        edit = ["admin"]
+      }
+    }
+  }
+}
+
 # Users
 resource "keycloak_user" "mo_user" {
   realm_id = keycloak_realm.mo.id
@@ -239,6 +275,8 @@ resource "keycloak_user" "mo_user" {
   }
 
   for_each = { for user in var.keycloak_realm_users : user.username => user }
+
+  depends_on = [keycloak_realm_user_profile.mo]
 }
 
 # Login flow
