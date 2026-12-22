@@ -227,61 +227,37 @@ resource "keycloak_realm_user_profile" "mo" {
   realm_id                   = keycloak_realm.mo.id
   unmanaged_attribute_policy = "DISABLED"
 
-  # Keycloak's default username validators (min length 3, prohibited
-  # characters) are omitted, as Keycloak <24 did not validate usernames and
-  # usernames from the IdP are outside our control.
+  # No validators are declared, as attributes come from the IdP and should
+  # not be rejected by Keycloak's stricter default validators.
   attribute {
-    name         = "username"
-    display_name = "$${username}"
+    name = "username"
     permissions {
       view = ["admin"]
       edit = ["admin"]
-    }
-    validator {
-      name   = "length"
-      config = { min = 1, max = 255 }
     }
   }
 
   attribute {
-    name         = "email"
-    display_name = "$${email}"
+    name = "email"
     permissions {
       view = ["admin"]
       edit = ["admin"]
-    }
-    validator {
-      name = "email"
-    }
-    validator {
-      name   = "length"
-      config = { max = 255 }
     }
   }
 
   attribute {
-    name         = "firstName"
-    display_name = "$${firstName}"
+    name = "firstName"
     permissions {
       view = ["admin"]
       edit = ["admin"]
-    }
-    validator {
-      name   = "length"
-      config = { max = 255 }
     }
   }
 
   attribute {
-    name         = "lastName"
-    display_name = "$${lastName}"
+    name = "lastName"
     permissions {
       view = ["admin"]
       edit = ["admin"]
-    }
-    validator {
-      name   = "length"
-      config = { max = 255 }
     }
   }
 
