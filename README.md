@@ -40,10 +40,6 @@ Various clients for interacting with Keycloak under the different realms.
 
 Each application should have its own client.
 
-### User profile
-
-Declares the user attributes allowed in the OS2mo realm. Keycloak drops undeclared ("unmanaged") attributes, and the token mappers rely on `object-guid` and `roles`, which only admins (Terraform and the IdP attribute mappers) may set.
-
 ### Users
 
 Users for the OS2mo realm. These are only used if the IdP broker is disabled.
