@@ -134,11 +134,11 @@ variable "keycloak_mo_token_lifespan" {
 }
 
 provider "keycloak" {
-  client_id      = var.keycloak_admin_client_id
-  username       = var.keycloak_admin_username
-  password       = var.keycloak_admin_password
-  url            = var.keycloak_url
-  base_path      = "/auth"
+  client_id = var.keycloak_admin_client_id
+  username  = var.keycloak_admin_username
+  password  = var.keycloak_admin_password
+  url       = var.keycloak_url
+  base_path = "/auth"
   # The default 15s is too short under load: Keycloak commits after the client times out, drifting state.
   client_timeout = 60
 }
@@ -220,62 +220,35 @@ resource "keycloak_openid_user_attribute_protocol_mapper" "mo_client_roles_mappe
 # Keycloak 24+ always enables the declarative user profile. Attributes that are
 # not declared here are "unmanaged" and, on realms created by Keycloak 24+,
 # silently dropped. The token mappers above depend on `object-guid` and `roles`.
-# email, firstName and lastName are deliberately not required: SAML assertions
-# from the IdP do not carry them, and requiring them would make the
-# VERIFY_PROFILE required action prompt users on login.
+# All attributes are admin-only, as Keycloak is only an adapter to the IdP.
 resource "keycloak_realm_user_profile" "mo" {
   realm_id                   = keycloak_realm.mo.id
   unmanaged_attribute_policy = "DISABLED"
 
   # No validators are declared, as attributes come from the IdP and should
   # not be rejected by Keycloak's stricter default validators.
-  attribute {
-    name = "username"
-    permissions {
-      view = ["admin"]
-      edit = ["admin"]
+  dynamic "attribute" {
+    for_each = ["username", "email", "firstName", "lastName", "object-guid"]
+
+    content {
+      name = attribute.value
+      permissions {
+        view = ["admin"]
+        edit = ["admin"]
+      }
     }
   }
 
-  attribute {
-    name = "email"
-    permissions {
-      view = ["admin"]
-      edit = ["admin"]
-    }
-  }
+  dynamic "attribute" {
+    for_each = ["roles"]
 
-  attribute {
-    name = "firstName"
-    permissions {
-      view = ["admin"]
-      edit = ["admin"]
-    }
-  }
-
-  attribute {
-    name = "lastName"
-    permissions {
-      view = ["admin"]
-      edit = ["admin"]
-    }
-  }
-
-  # Only admins (Terraform and IdP mappers) may set these, never the user.
-  attribute {
-    name = "object-guid"
-    permissions {
-      view = ["admin"]
-      edit = ["admin"]
-    }
-  }
-
-  attribute {
-    name         = "roles"
-    multi_valued = true
-    permissions {
-      view = ["admin"]
-      edit = ["admin"]
+    content {
+      name         = attribute.value
+      multi_valued = true
+      permissions {
+        view = ["admin"]
+        edit = ["admin"]
+      }
     }
   }
 }
